@@ -1,4 +1,5 @@
 import komik from "../models/komik";
+import komik from "../models/komik";
 
 const db = require("../models");
 
@@ -133,7 +134,63 @@ async function update(req, res){
                 }
             });
 
-            await komik 
+            await komik.getGenre(genres);
         }
+
+       const result = await Komik.findByPk(id, {
+            include: [
+                {
+                    model: Penulis,
+                    as: "penulis"
+                },
+                {
+                    model: Genre,
+                    as: "genre",
+                    through: {
+                        attributes: []
+                    }
+                }
+            ]
+        });
+        
+        return res.status(200).json({
+            message: "komik berhasil diperbaharui",
+            data: result
+        });
+    } catch (error) {
+        return res.status(500).json({
+            message: error.message
+        });
     }
 }
+
+async function remove(req, res) {
+    try {
+        const { id } = req.params;
+
+        const komik = await komik.findByPk(id);
+
+        if (!komik) {
+            return res.status(404).json({
+                message: "komik tidak ditemukan"
+            });
+        }
+
+        await komik.destroy();
+
+        return res.status(500).json({
+            message: error.message
+        });
+    } catch (error) {
+        return res.status(500).json({
+            message: error.message
+        });
+    }
+}
+
+module.exports = {
+    getAll,
+    create,
+    update,
+    remove
+};
