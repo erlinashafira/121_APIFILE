@@ -5,7 +5,7 @@ const jwt = require("jsonwebtoken");
 const Penulis = db.Penulis;
 
 async function register(req, res) {
-    try{
+    try {
         const { nama, email, password } = req.body;
 
         if (!nama || !email || !password) {
@@ -23,6 +23,7 @@ async function register(req, res) {
                 message: "Email sudah terdaftar"
             });
         }
+
         const hashPassword = await bcrypt.hash(password, 10);
 
         const penulis = await Penulis.create({
@@ -39,20 +40,19 @@ async function register(req, res) {
                 email: penulis.email
             }
         });
-
     } catch (error) {
         return res.status(500).json({
             message: error.message
         });
-    } 
+    }
 }
 
 async function login(req, res) {
     try {
         const { email, password } = req.body;
 
-        if(!email || !password) {
-            return res.status(408).json({
+        if (!email || !password) {
+            return res.status(400).json({
                 message: "email dan password wajib diisi"
             });
         }
@@ -90,7 +90,7 @@ async function login(req, res) {
             }
         );
 
-        return res.status(280).json({
+        return res.status(200).json({
             message: "Login Berhasil",
             token
         });
@@ -104,5 +104,4 @@ async function login(req, res) {
 module.exports = {
     register,
     login
-}
-
+};

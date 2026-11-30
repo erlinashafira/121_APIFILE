@@ -11,12 +11,12 @@ module.exports = (sequelize, DataTypes) => {
         },
         email: {
             type: DataTypes.STRING,
-            allowNull: false
-        },
-        password: {
-            type: DataTypes.INTEGER,
             allowNull: false,
             unique: true
+        },
+        password: {
+            type: DataTypes.STRING,
+            allowNull: false
         }
     }, {
         tableName: "penulis",

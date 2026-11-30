@@ -24,7 +24,41 @@ async function getAll(req, res) {
         });
 
         return res.status(200).json(komik);
+    } catch (error) {
+        return res.status(500).json({
+            message: error.message
+        });
+    }
+}
 
+async function getById(req, res) {
+    try {
+        const { id } = req.params;
+
+        const komik = await Komik.findByPk(id, {
+            include: [
+                {
+                    model: Penulis,
+                    as: "penulis",
+                    attributes: ["id", "nama", "email"]
+                },
+                {
+                    model: Genre,
+                    as: "genre",
+                    through: {
+                        attributes: []
+                    }
+                }
+            ]
+        });
+
+        if (!komik) {
+            return res.status(404).json({
+                message: "komik tidak ditemukan"
+            });
+        }
+
+        return res.status(200).json(komik);
     } catch (error) {
         return res.status(500).json({
             message: error.message
@@ -60,9 +94,13 @@ async function create(req, res) {
         });
 
         if (genre_ids && genre_ids.length > 0) {
+            const parsedGenreIds = typeof genre_ids === "string"
+                ? JSON.parse(genre_ids)
+                : genre_ids;
+
             const genres = await Genre.findAll({
                 where: {
-                    id: genre_ids
+                    id: parsedGenreIds
                 }
             });
 
@@ -89,7 +127,6 @@ async function create(req, res) {
             message: "Komik berhasil ditambahkan",
             data: result
         });
-
     } catch (error) {
         return res.status(500).json({
             message: error.message
@@ -97,9 +134,9 @@ async function create(req, res) {
     }
 }
 
-async function update(req, res){
-    try{
-        const{ id } = req.params;
+async function update(req, res) {
+    try {
+        const { id } = req.params;
 
         const {
             judul,
@@ -109,9 +146,9 @@ async function update(req, res){
             genre_ids
         } = req.body;
 
-        const komik = await komik.findByPk(id);
+        const komik = await Komik.findByPk(id);
 
-        if(!komik) {
+        if (!komik) {
             return res.status(404).json({
                 message: "komik tidak ditemukan"
             });
@@ -121,20 +158,24 @@ async function update(req, res){
             judul,
             sinopsis,
             tahun_terbit,
-            penulis_id,
+            penulis_id
         });
 
         if (genre_ids) {
+            const parsedGenreIds = typeof genre_ids === "string"
+                ? JSON.parse(genre_ids)
+                : genre_ids;
+
             const genres = await Genre.findAll({
                 where: {
-                    id: genre_ids
+                    id: parsedGenreIds
                 }
             });
 
-            await komik.getGenre(genres);
+            await komik.setGenre(genres);
         }
 
-       const result = await Komik.findByPk(id, {
+        const result = await Komik.findByPk(id, {
             include: [
                 {
                     model: Penulis,
@@ -149,7 +190,7 @@ async function update(req, res){
                 }
             ]
         });
-        
+
         return res.status(200).json({
             message: "komik berhasil diperbaharui",
             data: result
@@ -165,7 +206,7 @@ async function remove(req, res) {
     try {
         const { id } = req.params;
 
-        const komik = await komik.findByPk(id);
+        const komik = await Komik.findByPk(id);
 
         if (!komik) {
             return res.status(404).json({
@@ -175,8 +216,8 @@ async function remove(req, res) {
 
         await komik.destroy();
 
-        return res.status(500).json({
-            message: error.message
+        return res.status(200).json({
+            message: "Komik berhasil dihapus"
         });
     } catch (error) {
         return res.status(500).json({
@@ -187,6 +228,7 @@ async function remove(req, res) {
 
 module.exports = {
     getAll,
+    getById,
     create,
     update,
     remove
