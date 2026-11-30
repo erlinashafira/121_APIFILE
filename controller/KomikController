@@ -118,5 +118,22 @@ async function update(req, res){
                 message: "komik tidak ditemukan"
             });
         }
+
+        await komik.update({
+            judul,
+            sinopsis,
+            tahun_terbit,
+            penulis_id,
+        });
+
+        if (genre_ids) {
+            const genres = await Genre.findAll({
+                where: {
+                    id: genre_ids
+                }
+            });
+
+            await komik 
+        }
     }
 }
