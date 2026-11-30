@@ -1,6 +1,3 @@
-import komik from "../models/komik";
-import komik from "../models/komik";
-
 const db = require("../models");
 
 const Komik = db.Komik;
